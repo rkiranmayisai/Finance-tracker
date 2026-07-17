@@ -32,6 +32,9 @@
         <li><a href="#ai">AI Insights</a></li>
       </ul>
       <div class="nav-buttons">
+        <button class="btn-voice" id="headerVoiceBtn" title="Replay Voice Welcome">
+          <svg viewBox="0 0 24 24" style="width: 20px; height: 20px; fill: currentColor;"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+        </button>
         <button class="btn btn-outline" id="heroDemoBtn">Try Demo</button>
         <button class="btn btn-primary" id="navStartBtn">Get Started</button>
       </div>
@@ -771,6 +774,68 @@
           <button type="button" class="btn btn-dark modal-close-btn">Cancel</button>
           <button type="submit" class="btn btn-primary" id="saveContributionBtn">Confirm Deposit</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FUTURISTIC AI FINANCIAL CHATBOT WIDGET -->
+  <div class="ai-chat-widget" id="aiChatWidget">
+    <!-- Chat Toggle Button (glowing micro-capsule) -->
+    <button class="chat-toggle-btn" id="chatToggleBtn" title="Launch RedLedger AI Assistant">
+      <div class="pulse-ring"></div>
+      <svg class="chat-icon" viewBox="0 0 24 24">
+        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+      </svg>
+      <div class="unread-badge" id="chatUnreadBadge">1</div>
+    </button>
+
+    <!-- Expanded Chat Card -->
+    <div class="chat-card" id="chatCard">
+      <!-- Chat Header -->
+      <div class="chat-header">
+        <div class="chat-ai-profile">
+          <div class="ai-avatar">
+            <div class="online-indicator"></div>
+            🤖
+          </div>
+          <div class="ai-profile-meta">
+            <h4>RedLedger AI Advisor</h4>
+            <span>Secured Wealth Engine</span>
+          </div>
+        </div>
+        <button class="chat-close-btn" id="closeChatBtn">&times;</button>
+      </div>
+
+      <!-- Chat Messages Container -->
+      <div class="chat-messages" id="chatMessages">
+        <div class="message incoming animate-fade-in">
+          <div class="message-sender">RedLedger AI</div>
+          <div class="message-text">
+            Hello Kiranmayi! I am your AI Advisor. Ask me anything about your cash balance, category spending, savings goals, or budgets!
+          </div>
+          <div class="message-time">Just Now</div>
+        </div>
+      </div>
+
+      <!-- Quick Suggestion Bubbles Row -->
+      <div class="chat-suggestions-wrapper">
+        <div class="chat-suggestions" id="chatSuggestions">
+          <button class="suggestion-bubble" data-query="balance">💰 Check Balance</button>
+          <button class="suggestion-bubble" data-query="highest expense">📈 Highest Expense</button>
+          <button class="suggestion-bubble" data-query="budget warning">⚠️ Budget Alerts</button>
+          <button class="suggestion-bubble" data-query="savings rate">🎯 Savings Progress</button>
+          <button class="suggestion-bubble" data-query="saving tips">💡 How to save 20%</button>
+        </div>
+      </div>
+
+      <!-- Chat Input Area -->
+      <form class="chat-input-area" id="chatForm">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Ask about your balance, budgets..." autocomplete="off" required>
+        <button type="submit" class="chat-send-btn" id="chatSendBtn">
+          <svg viewBox="0 0 24 24">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
       </form>
     </div>
   </div>
