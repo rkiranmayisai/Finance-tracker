@@ -394,26 +394,7 @@ function setupEventListeners() {
   // Export Transactions button
   document.getElementById('exportBtn').addEventListener('click', () => exportTransactions());
 
-  // Voice Welcome replay button
-  const headerVoiceBtn = document.getElementById('headerVoiceBtn');
-  if (headerVoiceBtn) {
-    headerVoiceBtn.addEventListener('click', () => triggerVoiceWelcome(true));
-  }
-
-  // Chatbot Widget Toggle
-  const chatToggleBtn = document.getElementById('chatToggleBtn');
-  const chatCard = document.getElementById('chatCard');
-  const closeChatBtn = document.getElementById('closeChatBtn');
-  const chatUnreadBadge = document.getElementById('chatUnreadBadge');
-
-  if (chatToggleBtn && chatCard) {
-    chatToggleBtn.addEventListener('click', () => {
-      chatCard.classList.toggle('active');
-      if (chatCard.classList.contains('active')) {
-        if (chatUnreadBadge) chatUnreadBadge.style.display = 'none';
-        document.getElementById('chatInput').focus();
-      }
-    });
+  );
   }
 
   if (closeChatBtn && chatCard) {
@@ -422,37 +403,7 @@ function setupEventListeners() {
     });
   }
 
-  // Chatbot Send Input
-  const chatForm = document.getElementById('chatForm');
-  if (chatForm) {
-    chatForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      handleChatSubmit();
-    });
-  }
-
-  // Suggestion Bubbles click handler
-  const suggestionBubbles = document.querySelectorAll('.suggestion-bubble');
-  suggestionBubbles.forEach(bubble => {
-    bubble.addEventListener('click', () => {
-      const query = bubble.getAttribute('data-query');
-      handleSuggestionClick(query);
-    });
-  });
-}
-
-// Authentication Logic
-function triggerAppOpen() {
-  if (state.currentUser) {
-    openModal('appFullscreenModal');
-    switchTab('overview');
-  } else {
-    // Show auth screen
-    document.getElementById('authView').style.display = 'flex';
-    document.getElementById('appMainLayout').style.display = 'none';
-    openModal('appFullscreenModal');
-  }
-}
+  
 
 function checkAuthSession() {
   const activeUser = localStorage.getItem('rl_session');
@@ -460,9 +411,7 @@ function checkAuthSession() {
     state.currentUser = JSON.parse(activeUser);
     loadUserData();
     updateUserInterface();
-    // Warm welcome voice greeting on startup
-    setTimeout(() => {
-      triggerVoiceWelcome(false);
+    
     }, 1500);
   }
 }
@@ -538,7 +487,7 @@ function handleAuthSubmit() {
   
   updateUserInterface();
   switchTab('overview');
-  triggerVoiceWelcome(false);
+  
 }
 
 function loginDemoUser() {
@@ -560,7 +509,7 @@ function loginDemoUser() {
   loadUserData();
   updateUserInterface();
   triggerAppOpen();
-  triggerVoiceWelcome(false);
+  
 }
 
 function setSession(user) {
@@ -1458,218 +1407,3 @@ function escapeHtml(text) {
 }
 
 // ==========================================
-// AI CHATBOT & VOICE ASSISTANT LOGIC
-// ==========================================
-
-let isVoiceSpeaking = false;
-
-function triggerVoiceWelcome(force = false) {
-  if (!state.currentUser) return;
-  
-  if (!('speechSynthesis' in window)) {
-    console.warn('Speech synthesis not supported in this browser.');
-    return;
-  }
-
-  if (!force && sessionStorage.getItem('rl_welcomed')) {
-    return;
-  }
-
-  if (window.speechSynthesis.speaking) {
-    window.speechSynthesis.cancel();
-  }
-
-  const name = state.currentUser.name || 'Kiranmayi';
-  
-  let totalIncome = 0;
-  let totalExpense = 0;
-  state.transactions.forEach(t => {
-    if (t.type === 'income') totalIncome += t.amount;
-    else totalExpense += t.amount;
-  });
-  const balance = totalIncome - totalExpense;
-  const activeGoals = state.savingsGoals.length;
-  
-  const text = `Hello ${name}! Welcome to RedLedger. Your current total balance is ${balance} rupees. You have ${activeGoals} active savings goals. Let's keep your budget on target today!`;
-  
-  const utterance = new SpeechSynthesisUtterance(text);
-  
-  const voices = window.speechSynthesis.getVoices();
-  const englishVoice = voices.find(voice => voice.lang.includes('en') && (voice.name.includes('Google') || voice.name.includes('Microsoft') || voice.name.includes('Zira')));
-  if (englishVoice) {
-    utterance.voice = englishVoice;
-  }
-  
-  utterance.rate = 1.05;
-  utterance.pitch = 1.1;
-  
-  const voiceBtn = document.getElementById('headerVoiceBtn');
-  
-  utterance.onstart = () => {
-    isVoiceSpeaking = true;
-    if (voiceBtn) voiceBtn.classList.add('speaking');
-  };
-  
-  utterance.onend = () => {
-    isVoiceSpeaking = false;
-    if (voiceBtn) voiceBtn.classList.remove('speaking');
-    sessionStorage.setItem('rl_welcomed', 'true');
-  };
-  
-  utterance.onerror = () => {
-    isVoiceSpeaking = false;
-    if (voiceBtn) voiceBtn.classList.remove('speaking');
-  };
-
-  window.speechSynthesis.speak(utterance);
-}
-
-if ('speechSynthesis' in window) {
-  window.speechSynthesis.onvoiceschanged = () => {
-    // Voices loaded asynchronously
-  };
-}
-
-function handleChatSubmit() {
-  const inputEl = document.getElementById('chatInput');
-  const query = inputEl.value.trim();
-  if (!query) return;
-
-  addChatMessage(query, 'outgoing');
-  inputEl.value = '';
-
-  setTimeout(() => {
-    const reply = generateAIResponse(query);
-    addChatMessage(reply, 'incoming');
-  }, 600);
-}
-
-function handleSuggestionClick(query) {
-  let text = '';
-  switch(query) {
-    case 'balance': text = 'Check my current balance'; break;
-    case 'highest expense': text = 'Show my highest expense category'; break;
-    case 'budget warning': text = 'Check for budget alerts'; break;
-    case 'savings rate': text = 'Show savings progress'; break;
-    case 'saving tips': text = 'Give me tips to save 20% of my salary'; break;
-    default: text = query;
-  }
-  
-  addChatMessage(text, 'outgoing');
-  
-  setTimeout(() => {
-    const reply = generateAIResponse(query);
-    addChatMessage(reply, 'incoming');
-  }, 600);
-}
-
-function addChatMessage(text, sender) {
-  const container = document.getElementById('chatMessages');
-  if (!container) return;
-
-  const msgDiv = document.createElement('div');
-  msgDiv.className = `message ${sender} animate-fade-in`;
-  
-  const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-  
-  msgDiv.innerHTML = `
-    <div class="message-sender">${sender === 'incoming' ? 'RedLedger AI' : 'You'}</div>
-    <div class="message-text">${escapeHtml(text)}</div>
-    <div class="message-time">${time}</div>
-  `;
-  
-  container.appendChild(msgDiv);
-  container.scrollTop = container.scrollHeight;
-}
-
-function generateAIResponse(query) {
-  if (!state.currentUser) {
-    return "Please log in first to review ledger insights.";
-  }
-
-  const cleanQuery = query.toLowerCase();
-
-  let totalIncome = 0;
-  let totalExpense = 0;
-  const categorySpent = {};
-  
-  state.transactions.forEach(t => {
-    if (t.type === 'income') {
-      totalIncome += t.amount;
-    } else {
-      totalExpense += t.amount;
-      categorySpent[t.category] = (categorySpent[t.category] || 0) + t.amount;
-    }
-  });
-  
-  const balance = totalIncome - totalExpense;
-
-  if (cleanQuery.includes('balance') || cleanQuery.includes('status') || cleanQuery === 'balance') {
-    return `Your net balance is ${formatCurrency(balance)}. Total Income logged: ${formatCurrency(totalIncome)}. Total Expenses logged: ${formatCurrency(totalExpense)}.`;
-  }
-
-  if (cleanQuery.includes('highest expense') || cleanQuery.includes('spend most') || cleanQuery.includes('max spend')) {
-    let maxCat = '';
-    let maxAmt = 0;
-    Object.keys(categorySpent).forEach(cat => {
-      if (categorySpent[cat] > maxAmt) {
-        maxAmt = categorySpent[cat];
-        maxCat = cat;
-      }
-    });
-    if (!maxCat) {
-      return "You haven't logged any expenses yet! Use '+ Add Transaction' to start tracking your cash flow.";
-    }
-    return `Your highest spending category is "${maxCat.toUpperCase()}" with a total expenditure of ${formatCurrency(maxAmt)}.`;
-  }
-
-  if (cleanQuery.includes('budget') || cleanQuery.includes('alert') || cleanQuery.includes('warning') || cleanQuery.includes('limit')) {
-    const activeBudgets = Object.keys(state.budgets);
-    if (activeBudgets.length === 0) {
-      return "You don't have any budgets set up yet. Go to 'Budgets Limit' in the sidebar to configure warning limits per category!";
-    }
-    
-    let alertMsg = [];
-    activeBudgets.forEach(cat => {
-      const limit = state.budgets[cat];
-      const spent = categorySpent[cat] || 0;
-      const ratio = limit > 0 ? (spent / limit) : 0;
-      if (ratio >= 1) {
-        alertMsg.push(`⚠️ ${cat.toUpperCase()} has breached its limit! Spent ${formatCurrency(spent)} of ${formatCurrency(limit)}.`);
-      } else if (ratio >= 0.9) {
-        alertMsg.push(`⚠️ ${cat.toUpperCase()} has exceeded 90% usage! Spent ${formatCurrency(spent)} of ${formatCurrency(limit)}.`);
-      }
-    });
-
-    if (alertMsg.length === 0) {
-      return `All budgets are in excellent alignment! You have set budgets for: ${activeBudgets.map(b => b.toUpperCase()).join(', ')}. All expenses are well below limits.`;
-    }
-    return alertMsg.join("\n");
-  }
-
-  if (cleanQuery.includes('saving') || cleanQuery.includes('goal') || cleanQuery.includes('progress') || cleanQuery.includes('target')) {
-    if (state.savingsGoals.length === 0) {
-      return "No savings goals configured. You can set them up in the 'Savings Planner' screen to target products and log deposits.";
-    }
-    
-    let goalsMsg = state.savingsGoals.map(g => {
-      const pct = g.target > 0 ? ((g.current / g.target) * 100).toFixed(0) : 0;
-      return `🎯 ${g.name}: ${pct}% completed (${formatCurrency(g.current)} saved of ${formatCurrency(g.target)}).`;
-    }).join("\n");
-
-    return `Here is your current savings progress:\n\n${goalsMsg}`;
-  }
-
-  if (cleanQuery.includes('tip') || cleanQuery.includes('save 20%') || cleanQuery.includes('how to save')) {
-    return `Here are three AI-recommended financial rules to optimize your wealth margins:
-1. 💸 50/30/20 Rule: Allocate 50% of income to Needs, 30% to Wants, and save 20% immediately on salary receipt.
-2. 🚨 Limit Wants: Review your highest category (usually food/shopping) and reduce dining out by 15%. This alone saves an average of ₹2,500/month.
-3. 📦 Automate Savings: Set up standing deposits to transfer savings targets directly when your salary hits.`;
-  }
-
-  if (cleanQuery.includes('hi') || cleanQuery.includes('hello') || cleanQuery.includes('hey')) {
-    return `Hello! I am your RedLedger AI Advisor. How can I help you manage your wealth today? You can ask me to "check balance", "show highest expense", or "give savings tips".`;
-  }
-
-  return "I'm not sure how to answer that request. Try asking about your 'balance', 'highest expense', 'budgets', or 'savings progress'.";
-}
