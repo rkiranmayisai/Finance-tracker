@@ -303,22 +303,37 @@ function showToast(title, desc, type = 'default') {
 // Hook Event Listeners
 function setupEventListeners() {
   // Navigation trigger to open Web App modal
-  document.getElementById('navStartBtn').addEventListener('click', () => triggerAppOpen());
-  document.getElementById('heroStartBtn').addEventListener('click', () => triggerAppOpen());
-  document.getElementById('heroDemoBtn').addEventListener('click', () => loginDemoUser());
-  document.getElementById('ctaStartBtn').addEventListener('click', () => triggerAppOpen());
+  const navStartBtn = document.getElementById('navStartBtn');
+  if (navStartBtn) navStartBtn.addEventListener('click', () => triggerAppOpen());
+
+  const heroStartBtn = document.getElementById('heroStartBtn');
+  if (heroStartBtn) heroStartBtn.addEventListener('click', () => triggerAppOpen());
+
+  const heroDemoBtn = document.getElementById('heroDemoBtn');
+  if (heroDemoBtn) heroDemoBtn.addEventListener('click', () => loginDemoUser());
+
+  const ctaStartBtn = document.getElementById('ctaStartBtn');
+  if (ctaStartBtn) ctaStartBtn.addEventListener('click', () => triggerAppOpen());
   
   // App close button
-  document.getElementById('closeAppBtn').addEventListener('click', () => {
-    closeModal('appFullscreenModal');
-  });
+  const closeAppBtn = document.getElementById('closeAppBtn');
+  if (closeAppBtn) {
+    closeAppBtn.addEventListener('click', () => {
+      closeModal('appFullscreenModal');
+    });
+  }
 
   // Auth form triggers
-  document.getElementById('authToggleBtn').addEventListener('click', () => toggleAuthForm());
-  document.getElementById('authSubmitBtn').addEventListener('click', (e) => {
-    e.preventDefault();
-    handleAuthSubmit();
-  });
+  const authToggleBtn = document.getElementById('authToggleBtn');
+  if (authToggleBtn) authToggleBtn.addEventListener('click', () => toggleAuthForm());
+
+  const authSubmitBtn = document.getElementById('authSubmitBtn');
+  if (authSubmitBtn) {
+    authSubmitBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      handleAuthSubmit();
+    });
+  }
 
   // Sidebar navigation
   const sidebarLinks = document.querySelectorAll('.sidebar-menu-item a');
@@ -331,22 +346,29 @@ function setupEventListeners() {
   });
 
   // Logout button
-  document.getElementById('logoutBtn').addEventListener('click', () => logout());
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) logoutBtn.addEventListener('click', () => logout());
 
   // Add transaction trigger
-  document.getElementById('addTransBtn').addEventListener('click', () => {
-    document.getElementById('transModalTitle').innerText = 'Add Transaction';
-    document.getElementById('transId').value = '';
-    document.getElementById('transForm').reset();
-    document.getElementById('transDate').value = new Date().toISOString().split('T')[0];
-    openModal('transactionModal');
-  });
+  const addTransBtn = document.getElementById('addTransBtn');
+  if (addTransBtn) {
+    addTransBtn.addEventListener('click', () => {
+      document.getElementById('transModalTitle').innerText = 'Add Transaction';
+      document.getElementById('transId').value = '';
+      document.getElementById('transForm').reset();
+      document.getElementById('transDate').value = new Date().toISOString().split('T')[0];
+      openModal('transactionModal');
+    });
+  }
 
   // Save Transaction
-  document.getElementById('saveTransBtn').addEventListener('click', (e) => {
-    e.preventDefault();
-    saveTransaction();
-  });
+  const saveTransBtn = document.getElementById('saveTransBtn');
+  if (saveTransBtn) {
+    saveTransBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      saveTransaction();
+    });
+  }
 
   // Close modals
   const closeButtons = document.querySelectorAll('.modal-close-btn');
@@ -358,43 +380,94 @@ function setupEventListeners() {
   });
 
   // Add Budget trigger
-  document.getElementById('addBudgetBtn').addEventListener('click', () => {
-    document.getElementById('budgetForm').reset();
-    openModal('budgetModal');
-  });
+  const addBudgetBtn = document.getElementById('addBudgetBtn');
+  if (addBudgetBtn) {
+    addBudgetBtn.addEventListener('click', () => {
+      document.getElementById('budgetForm').reset();
+      openModal('budgetModal');
+    });
+  }
 
   // Save Budget
-  document.getElementById('saveBudgetBtn').addEventListener('click', (e) => {
-    e.preventDefault();
-    saveBudget();
-  });
+  const saveBudgetBtn = document.getElementById('saveBudgetBtn');
+  if (saveBudgetBtn) {
+    saveBudgetBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      saveBudget();
+    });
+  }
 
   // Add Savings Goal trigger
-  document.getElementById('addGoalBtn').addEventListener('click', () => {
-    document.getElementById('goalForm').reset();
-    openModal('goalModal');
-  });
+  const addGoalBtn = document.getElementById('addGoalBtn');
+  if (addGoalBtn) {
+    addGoalBtn.addEventListener('click', () => {
+      document.getElementById('goalForm').reset();
+      openModal('goalModal');
+    });
+  }
 
   // Save Savings Goal
-  document.getElementById('saveGoalBtn').addEventListener('click', (e) => {
-    e.preventDefault();
-    saveSavingsGoal();
-  });
+  const saveGoalBtn = document.getElementById('saveGoalBtn');
+  if (saveGoalBtn) {
+    saveGoalBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      saveSavingsGoal();
+    });
+  }
 
   // Save Savings Contribution
-  document.getElementById('saveContributionBtn').addEventListener('click', (e) => {
-    e.preventDefault();
-    saveSavingsContribution();
-  });
+  const saveContributionBtn = document.getElementById('saveContributionBtn');
+  if (saveContributionBtn) {
+    saveContributionBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      saveSavingsContribution();
+    });
+  }
 
   // Filter Transactions on change
-  document.getElementById('filterType').addEventListener('change', () => renderTransactionsTabList());
-  document.getElementById('filterCategory').addEventListener('change', () => renderTransactionsTabList());
+  const filterType = document.getElementById('filterType');
+  if (filterType) filterType.addEventListener('change', () => renderTransactionsTabList());
+
+  const filterCategory = document.getElementById('filterCategory');
+  if (filterCategory) filterCategory.addEventListener('change', () => renderTransactionsTabList());
   
   // Export Transactions button
-  document.getElementById('exportBtn').addEventListener('click', () => exportTransactions());
+  const exportBtn = document.getElementById('exportBtn');
+  if (exportBtn) exportBtn.addEventListener('click', () => exportTransactions());
 
-  );
+  // AI Chatbot Initialization
+  initChatBot();
+}
+
+// Global Trigger to Open App Modal
+window.triggerAppOpen = function() {
+  openModal('appFullscreenModal');
+  if (state.currentUser) {
+    document.getElementById('authView').style.display = 'none';
+    document.getElementById('appMainLayout').style.display = 'grid';
+    renderTabData(state.activeTab);
+  } else {
+    document.getElementById('authView').style.display = 'flex';
+    document.getElementById('appMainLayout').style.display = 'none';
+  }
+};
+
+// Interactive AI Chatbot Widget Logic
+function initChatBot() {
+  const chatToggleBtn = document.getElementById('chatToggleBtn');
+  const chatCard = document.getElementById('chatCard');
+  const closeChatBtn = document.getElementById('closeChatBtn');
+  const chatUnreadBadge = document.getElementById('chatUnreadBadge');
+  const chatForm = document.getElementById('chatForm');
+  const chatInput = document.getElementById('chatInput');
+  const chatMessages = document.getElementById('chatMessages');
+  const chatSuggestions = document.getElementById('chatSuggestions');
+
+  if (chatToggleBtn && chatCard) {
+    chatToggleBtn.addEventListener('click', () => {
+      chatCard.classList.toggle('active');
+      if (chatUnreadBadge) chatUnreadBadge.style.display = 'none';
+    });
   }
 
   if (closeChatBtn && chatCard) {
@@ -403,7 +476,119 @@ function setupEventListeners() {
     });
   }
 
-  
+  if (chatSuggestions) {
+    chatSuggestions.querySelectorAll('.suggestion-bubble').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const query = btn.getAttribute('data-query') || btn.innerText;
+        handleChatMessage(query);
+      });
+    });
+  }
+
+  if (chatForm) {
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (text) {
+        chatInput.value = '';
+        handleChatMessage(text);
+      }
+    });
+  }
+}
+
+function handleChatMessage(query) {
+  const chatMessages = document.getElementById('chatMessages');
+  if (!chatMessages) return;
+
+  // Add user prompt message bubble
+  const userMsg = document.createElement('div');
+  userMsg.className = 'message outgoing animate-fade-in';
+  userMsg.innerHTML = `
+    <div class="message-sender">You</div>
+    <div class="message-text">${escapeHtml(query)}</div>
+    <div class="message-time">Just Now</div>
+  `;
+  chatMessages.appendChild(userMsg);
+
+  // Generate dynamic AI response based on finance state
+  const botReplyText = generateAiBotReply(query.toLowerCase());
+
+  // Add AI reply message bubble after brief delay
+  setTimeout(() => {
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'message incoming animate-fade-in';
+    aiMsg.innerHTML = `
+      <div class="message-sender">RedLedger AI</div>
+      <div class="message-text">${botReplyText}</div>
+      <div class="message-time">Just Now</div>
+    `;
+    chatMessages.appendChild(aiMsg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }, 400);
+
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function generateAiBotReply(q) {
+  let totalIncome = 0;
+  let totalExpense = 0;
+  state.transactions.forEach(t => {
+    if (t.type === 'income') totalIncome += t.amount;
+    else totalExpense += t.amount;
+  });
+  const balance = totalIncome - totalExpense;
+
+  if (q.includes('balance') || q.includes('cash') || q.includes('money') || q.includes('wallet')) {
+    return `Your net current balance is <strong>${formatCurrency(balance)}</strong> (Income: ${formatCurrency(totalIncome)} | Expenses: ${formatCurrency(totalExpense)}).`;
+  }
+
+  if (q.includes('highest') || q.includes('top expense') || q.includes('most spent')) {
+    const spentMap = computeCategoryExpenses();
+    let maxCat = 'none';
+    let maxVal = 0;
+    Object.keys(spentMap).forEach(cat => {
+      if (spentMap[cat] > maxVal) {
+        maxVal = spentMap[cat];
+        maxCat = cat;
+      }
+    });
+    if (maxVal > 0) {
+      return `Your highest spending category is <strong>${maxCat.toUpperCase()}</strong> at <strong>${formatCurrency(maxVal)}</strong>.`;
+    }
+    return `No major expenses logged yet!`;
+  }
+
+  if (q.includes('budget') || q.includes('warning') || q.includes('alert') || q.includes('limit')) {
+    const spentMap = computeCategoryExpenses();
+    const alerts = [];
+    Object.keys(state.budgets).forEach(cat => {
+      const limit = state.budgets[cat];
+      const spent = spentMap[cat] || 0;
+      if (limit > 0 && spent >= limit * 0.9) {
+        alerts.push(`${cat.toUpperCase()} (${((spent/limit)*100).toFixed(0)}% used)`);
+      }
+    });
+    if (alerts.length > 0) {
+      return `⚠️ <strong>Budget Escalations:</strong> You have reached limit warnings in: ${alerts.join(', ')}.`;
+    }
+    return `✅ All active category budgets are currently operating within safe thresholds!`;
+  }
+
+  if (q.includes('savings') || q.includes('goal') || q.includes('target') || q.includes('progress')) {
+    if (state.savingsGoals.length === 0) {
+      return `You haven't set any savings goals yet. Navigate to the Savings tab to set your first goal!`;
+    }
+    const goalSummary = state.savingsGoals.map(g => `${g.name}: ${formatCurrency(g.current)} / ${formatCurrency(g.target)}`).join('<br>');
+    return `🎯 <strong>Savings Progress Summary:</strong><br>${goalSummary}`;
+  }
+
+  if (q.includes('tip') || q.includes('how to save') || q.includes('advice') || q.includes('reduce')) {
+    return `💡 <strong>Wealth Optimization Tip:</strong> Track non-essential categories like dining out and daily subscriptions. Cutting flexible expenses by just 15-20% can add over ₹3,000 monthly to your savings pool.`;
+  }
+
+  return `I am your RedLedger AI Advisor. Ask me about your current balance, highest expenses, budget warnings, or savings goals!`;
+}
 
 function checkAuthSession() {
   const activeUser = localStorage.getItem('rl_session');
@@ -411,8 +596,6 @@ function checkAuthSession() {
     state.currentUser = JSON.parse(activeUser);
     loadUserData();
     updateUserInterface();
-    
-    }, 1500);
   }
 }
 
